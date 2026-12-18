@@ -84,6 +84,11 @@ export function metaContent(doc, key) {
   return hit ? (hit.content ?? '').trim() : null;
 }
 
+export function metaContents(doc, key) {
+  const k = key.toLowerCase();
+  return doc.metas.filter((a) => (a.name || a.property || '').toLowerCase() === k).map((a) => (a.content ?? '').trim());
+}
+
 export function linksByRel(doc, rel) {
   return doc.links.filter((l) => (l.rel || '').toLowerCase().split(/\s+/).includes(rel));
 }

@@ -4,7 +4,7 @@
  *   ok（OK）/ warn（要確認）/ ng（不足）で判定して、日本語の改善ヒントを付けます。
  */
 import { CheckError, LIMITS } from './ssrf.js';
-import { parseHtml, metaContent, linksByRel } from './html.js';
+import { parseHtml, metaContent, metaContents, linksByRel } from './html.js';
 import { registrableDomain, isHostedSubdomain } from './domain.js';
 
 export const CATEGORIES = [
@@ -166,7 +166,7 @@ function checkLang(doc) {
 
 function checkNoindex(doc, page) {
   const label = '検索エンジンへの公開設定（noindex）';
-  const metas = ['robots', 'googlebot'].map((k) => metaContent(doc, k)).filter(Boolean);
+  const metas = ['robots', 'googlebot'].flatMap((k) => metaContents(doc, k)).filter(Boolean);
   const header = page.headers?.get?.('x-robots-tag') || '';
   const details = [...metas.map((m) => `meta robots: ${m}`), ...(header ? [`X-Robots-Tag: ${header}`] : [])];
   if ([...metas, header].some((v) => /noindex|none/i.test(v))) {
