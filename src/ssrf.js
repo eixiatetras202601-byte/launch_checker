@@ -268,7 +268,16 @@ export class SafeFetcher {
         url = next;
         continue;
       }
-      const { text, truncated } = await readLimited(res, maxBytes);
+      let body;
+      try {
+        body = await readLimited(res, maxBytes);
+      } catch (e) {
+        if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+          throw new CheckError(`応答の受信が終わりませんでした（${this.limits.timeoutMs / 1000}秒でタイムアウト）。`, 'timeout');
+        }
+        throw new CheckError('応答の受信中に接続が切れました。', 'network');
+      }
+      const { text, truncated } = body;
       return {
         ok: res.ok,
         status: res.status,
