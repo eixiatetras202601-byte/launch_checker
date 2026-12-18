@@ -47,7 +47,7 @@ export function parseHtml(html) {
   });
   s = s.replace(/<(style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, (m, tag) => (tag.toLowerCase() === 'noscript' ? m.replace(/<\/?noscript[^>]*>/gi, ' ') : ' '));
 
-  const t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(s);
+  const t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(s.replace(/<(svg|math)\b[\s\S]*?<\/\1\s*>/gi, ' '));
   if (t) out.title = textOf(t[1]);
 
   s.replace(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi, (_, a, inner) => {
