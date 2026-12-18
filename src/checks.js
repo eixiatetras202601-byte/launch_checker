@@ -236,7 +236,7 @@ function scriptsText(doc) {
 export function detectAdsense(doc, html = '') {
   const pubs = new Set();
   const all = scriptsText(doc);
-  for (const m of html.matchAll(/data-ad-client\s*=\s*["']?ca-pub-(\d{10,20})/gi)) pubs.add(`pub-${m[1]}`);
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/data-ad-client\s*=\s*["']?ca-pub-(\d{10,20})/gi)) pubs.add(`pub-${m[1]}`);
   const hasScript = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i.test(all) || /adsbygoogle/i.test(all);
   for (const m of all.matchAll(/ca-pub-(\d{10,20})/g)) pubs.add(`pub-${m[1]}`);
   const meta = metaContent(doc, 'google-adsense-account');
