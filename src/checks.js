@@ -340,7 +340,8 @@ export function parseRobots(body) {
   const sitemaps = [];
   let groupAgents = [];
   let inRules = false;
-  let blocksAll = false;
+  let disallowRoot = false;
+  let allowSome = false;
   for (const raw of body.split(/\r?\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
@@ -357,10 +358,12 @@ export function parseRobots(body) {
       groupAgents.push(value);
     } else if (key === 'disallow' || key === 'allow') {
       inRules = true;
-      if (key === 'disallow' && value === '/' && groupAgents.includes('*')) blocksAll = true;
+      if (!groupAgents.includes('*')) continue;
+      if (key === 'disallow' && value === '/') disallowRoot = true;
+      if (key === 'allow' && value) allowSome = true;
     }
   }
-  return { sitemaps, blocksAll };
+  return { sitemaps, blocksAll: disallowRoot && !allowSome };
 }
 
 async function checkRobots(fetcher, origin) {
