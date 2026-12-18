@@ -1,0 +1,14 @@
+# Cloudflare Workers の設定（デプロイは別途行います）
+name = "launch-checker"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+# public/ を静的ファイルとして配信し、/api/* だけ Worker のコードで処理する
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true
