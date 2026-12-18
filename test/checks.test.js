@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SafeFetcher } from '../src/ssrf.js';
-import { runChecks, parseRobots, parseAdsTxt } from '../src/checks.js';
+import { runChecks, parseRobots, parseAdsTxt, detectAdsense } from '../src/checks.js';
 import { registrableDomain } from '../src/domain.js';
 import { parseHtml, metaContent } from '../src/html.js';
 import { handleCheck } from '../src/worker.js';
@@ -112,4 +112,17 @@ test('API: SSRF 対象と http は 400 を返す', async () => {
   }
   const res = await handleCheck(new Request('https://lc.test/api/check?url=https%3A%2F%2Frebind.example%2F'), { resolve: async () => ['192.168.0.1'] });
   assert.equal(res.status, 400);
+});
+
+test('レビュー指摘の判定ケース', () => {
+  assert.equal(parseRobots('User-agent: *\nDisallow: /\nAllow: /public/').blocksAll, false);
+  assert.equal(parseHtml('<html><body><svg><title>Logo</title></svg></body></html>').title, null);
+  const ins = '<ins class="adsbygoogle" data-ad-client="ca-pub-1234567890123456"></ins>';
+  assert.deepEqual(detectAdsense(parseHtml(ins), ins).pubs, ['pub-1234567890123456']);
+});
+
+test('本文の受信中に切断されても CheckError になる', async () => {
+  const body = new ReadableStream({ pull(c) { c.error(new TypeError('network reset')); } });
+  const f = new SafeFetcher({ fetch: async () => new Response(body, { status: 200 }), resolve: async () => ['93.184.216.34'] });
+  await assert.rejects(f.get('https://example.com/robots.txt'), (e) => e.code === 'network');
 });
