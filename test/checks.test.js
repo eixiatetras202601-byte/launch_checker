@@ -4,7 +4,7 @@ import { SafeFetcher } from '../src/ssrf.js';
 import { runChecks, parseRobots, parseAdsTxt, detectAdsense } from '../src/checks.js';
 import { registrableDomain } from '../src/domain.js';
 import { parseHtml, metaContent } from '../src/html.js';
-import { handleCheck } from '../src/worker.js';
+import { handleCheck, isRateLimited } from '../src/worker.js';
 
 const GOOD_HTML = `<!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -125,4 +125,12 @@ test('本文の受信中に切断されても CheckError になる', async () =>
   const body = new ReadableStream({ pull(c) { c.error(new TypeError('network reset')); } });
   const f = new SafeFetcher({ fetch: async () => new Response(body, { status: 200 }), resolve: async () => ['93.184.216.34'] });
   await assert.rejects(f.get('https://example.com/robots.txt'), (e) => e.code === 'network');
+});
+
+test('回数制限：バインディングの結果に従い、ない場合は制限しない', async () => {
+  const req = new Request('https://x.test/api/check?url=https://example.com/', { headers: { 'cf-connecting-ip': '203.0.113.1' } });
+  assert.equal(await isRateLimited(req, {}), false);
+  let key;
+  assert.equal(await isRateLimited(req, { CHECK_LIMITER: { limit: async (o) => { key = o.key; return { success: false }; } } }), true);
+  assert.equal(key, '203.0.113.1');
 });

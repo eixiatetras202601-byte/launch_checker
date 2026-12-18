@@ -42,10 +42,22 @@ export async function handleCheck(request, options = {}) {
   }
 }
 
+// 同じ IP からの連続実行を Workers Rate Limiting で抑える（バインディングがない環境では制限しない）
+export async function isRateLimited(request, env) {
+  if (!env.CHECK_LIMITER) return false;
+  const key = request.headers.get('cf-connecting-ip') || 'unknown';
+  const { success } = await env.CHECK_LIMITER.limit({ key });
+  return !success;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/check') return handleCheck(request);
+    if (url.pathname === '/api/check') {
+      const limited = await isRateLimited(request, env);
+      if (limited) return json({ error: '短時間にチェックが集中しています。1分ほど待ってから再度お試しください。', code: 'rate_limited' }, 429);
+      return handleCheck(request);
+    }
     if (url.pathname.startsWith('/api/')) return json({ error: '見つかりません。' }, 404);
     return env.ASSETS.fetch(request);
   }
