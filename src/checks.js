@@ -180,7 +180,7 @@ function checkNoindex(doc, page) {
 const LINK_PATTERNS = {
   privacy: { href: /privacy|kojinjoho|personal-?info/i, text: /プライバシー|個人情報|privacy/i },
   terms: { href: /terms|(^|[\/#_.-])tos([\/#_.-]|$)|kiyaku|disclaimer|menseki|legal/i, text: /利用規約|規約|免責|disclaimer|terms|legal/i },
-  contact: { href: /^mailto:|contact|inquiry|otoiawase|toiawase|forms\.gle|docs\.google\.com\/forms|typeform\.com|tally\.so|jotform\.com|form-mailer\.jp|formrun\.|forms\.office\.com|(^|[\/#_.?=-])forms?([\/#_.?=-]|$)/i, text: /お問い?合わ?せ|問い?合わ?せ|ご連絡|連絡先|contact/i }
+  contact: { href: /^mailto:|contact|inquiry|otoiawase|toiawase|forms\.gle|docs\.google\.com\/forms|(typeform\.com|tally\.so|jotform\.com|form-mailer\.jp|formrun\.\w+|forms\.office\.com)\/[^?#\s]+|(^|[\/#_.?=-])forms?([\/#_.?=-]|$)/i, text: /お問い?合わ?せ|問い?合わ?せ|ご連絡|連絡先|contact/i }
 };
 
 function findLinks(doc, kind) {
