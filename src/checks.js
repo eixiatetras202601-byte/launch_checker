@@ -233,9 +233,10 @@ function scriptsText(doc) {
   return doc.scripts.map((s) => `${s.attrs.src || ''}\n${s.content}`).join('\n');
 }
 
-export function detectAdsense(doc) {
+export function detectAdsense(doc, html = '') {
   const pubs = new Set();
   const all = scriptsText(doc);
+  for (const m of html.matchAll(/data-ad-client\s*=\s*["']?ca-pub-(\d{10,20})/gi)) pubs.add(`pub-${m[1]}`);
   const hasScript = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i.test(all) || /adsbygoogle/i.test(all);
   for (const m of all.matchAll(/ca-pub-(\d{10,20})/g)) pubs.add(`pub-${m[1]}`);
   const meta = metaContent(doc, 'google-adsense-account');
@@ -417,7 +418,7 @@ export async function runChecks(targetUrl, fetcher) {
   const final = new URL(page.url);
   const origin = final.origin;
   const doc = parseHtml(page.body);
-  const adsense = detectAdsense(doc);
+  const adsense = detectAdsense(doc, page.body);
   const analytics = checkAnalytics(doc);
 
   const [favicon, adstxt, robots] = await Promise.all([
