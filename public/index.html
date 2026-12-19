@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公開前チェック｜URLを入れるだけでWebサイトの公開前の不足がわかる</title>
+<meta name="description" content="個人開発者向けの無料ツール。URLを1つ入れるだけで、タイトル・OGP・favicon・プライバシーポリシー・問い合わせ先・ads.txt・robots.txt など、Webアプリやサイトの公開前に確認したい項目を日本語で一覧表示します。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="公開前チェック">
+<meta property="og:title" content="公開前チェック｜URLを入れるだけで公開前の不足がわかる">
+<meta property="og:description" content="タイトル・OGP・favicon・プライバシーポリシー・ads.txt など、公開前に確認したい項目を日本語で一覧表示する、個人開発者向けの無料ツールです。">
+<meta name="theme-color" content="#1a56db">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="/">公開前チェック</a>
+    <nav aria-label="サイト内リンク">
+      <a href="#about">チェック項目</a>
+      <a href="/privacy.html">プライバシー</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">公開前の「うっかり」を、<br class="sp">URLひとつでチェック</h1>
+    <p>Webアプリやサイトを公開する前に確認したい項目（タイトル・OGP・プライバシーポリシー・ads.txt など）を、日本語で一覧表示します。</p>
+
+    <form id="check-form" class="check-form" novalidate>
+      <label for="url-input">チェックするURL（https:// のみ）</label>
+      <div class="form-row">
+        <input id="url-input" name="url" type="url" inputmode="url" autocomplete="url" spellcheck="false"
+               placeholder="https://example.com/" required aria-describedby="url-help url-error">
+        <button id="submit-btn" type="submit">チェックする</button>
+      </div>
+      <p id="url-help" class="help">公開済みのページ（または公開予定の確認用URL）を入力してください。入力したURLは保存しません。</p>
+      <p id="url-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="results" class="results" aria-labelledby="results-title" hidden>
+    <h2 id="results-title" tabindex="-1">チェック結果</h2>
+    <div class="summary">
+      <div class="score" id="score-box">
+        <span class="score-label">スコア</span>
+        <span class="score-num"><span id="score-num">0</span><small>/100</small></span>
+      </div>
+      <ul class="counts" aria-label="判定の内訳">
+        <li class="count ok"><span class="badge ok" aria-hidden="true">✓</span>OK <strong id="count-ok">0</strong>件</li>
+        <li class="count warn"><span class="badge warn" aria-hidden="true">!</span>要確認 <strong id="count-warn">0</strong>件</li>
+        <li class="count ng"><span class="badge ng" aria-hidden="true">×</span>不足 <strong id="count-ng">0</strong>件</li>
+      </ul>
+      <dl class="target">
+        <dt>チェックしたURL</dt><dd id="target-url"></dd>
+        <dt>最終的に表示されたURL</dt><dd id="final-url"></dd>
+        <dt>チェック日時</dt><dd id="checked-at"></dd>
+      </dl>
+      <div class="share">
+        <label for="share-url">結果の共有用URL</label>
+        <div class="form-row">
+          <input id="share-url" type="text" readonly>
+          <button id="copy-btn" type="button" class="secondary">コピー</button>
+        </div>
+        <p class="help">このURLを開くと、同じページをもう一度チェックします（チェック対象のURLが含まれます）。</p>
+      </div>
+    </div>
+
+    <div id="filter" class="filter" role="group" aria-label="表示する項目">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">すべて</button>
+      <button type="button" class="chip" data-filter="todo" aria-pressed="false">要確認・不足だけ</button>
+    </div>
+    <div id="item-groups"></div>
+    <ul id="notes" class="notes"></ul>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <h2 id="about-title">チェックする項目</h2>
+    <div class="about-grid">
+      <div><h3>基本</h3><ul><li>HTTPSで表示できるか・ステータスコード</li><li>viewport（スマートフォン表示）</li><li>lang属性</li><li>ファビコン</li></ul></div>
+      <div><h3>検索・SNS共有</h3><ul><li>title / meta description</li><li>OGP（og:title, og:description, og:image）</li><li>noindex の残り忘れ</li></ul></div>
+      <div><h3>信頼性</h3><ul><li>プライバシーポリシーへのリンク</li><li>利用規約・免責事項へのリンク</li><li>問い合わせ先（お問い合わせ・mailto）</li></ul></div>
+      <div><h3>クローラー・広告・解析</h3><ul><li>robots.txt / sitemap.xml</li><li>AdSense のコード / ads.txt（ルートドメインも確認）</li><li>アクセス解析（gtag など）</li></ul></div>
+    </div>
+    <p class="help">判定は、最初に返される HTML とファイルの有無から機械的に行う目安です。JavaScript で後から描画される内容は確認できません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <nav aria-label="フッター">
+    <a href="/privacy.html">プライバシーポリシー</a>
+    <a href="/terms.html">利用規約・免責事項</a>
+    <a href="mailto:tetras.store202601@gmail.com">お問い合わせ</a>
+  </nav>
+  <p>&copy; 2026 tetra-app 開発チーム</p>
+</footer>
+</body>
+</html>
